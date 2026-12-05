@@ -22,6 +22,7 @@
             <div class="col-lg-2 col-md-6 col-6">
                 <h6 class="text-white fw-bold mb-3">Adopt &amp; Learn</h6>
                 <ul class="list-unstyled small">
+                    <li class="mb-2"><a href="${pageContext.request.contextPath}/recommendations">Find Your Perfect Companion</a></li>
                     <li class="mb-2"><a href="${pageContext.request.contextPath}/search">Browse Available Pets</a></li>
                     <li class="mb-2"><a href="${pageContext.request.contextPath}/breeds">Explore Breed Profiles</a></li>
                     <li class="mb-2"><a href="${pageContext.request.contextPath}/how-it-works">How Adoption Works</a></li>

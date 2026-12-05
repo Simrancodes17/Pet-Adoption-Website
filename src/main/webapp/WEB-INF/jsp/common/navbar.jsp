@@ -28,6 +28,11 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/recommendations">
+                        <i class="bi bi-stars text-warning me-1"></i> AI Pet Match
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" href="${pageContext.request.contextPath}/how-it-works">
                         How It Works
                     </a>

@@ -15,7 +15,10 @@
             <h2 class="fw-bold mb-0 text-dark">Welcome back, ${sessionScope.currentUser.name}</h2>
             <p class="text-muted small mb-0">Track your adoption applications, communicate with shelters, and find companions</p>
         </div>
-        <div class="d-flex gap-2 mt-3 mt-md-0">
+        <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
+            <a href="${pageContext.request.contextPath}/recommendations" class="btn btn-paw-primary btn-sm">
+                <i class="bi bi-stars me-1"></i> Find Your Perfect Companion
+            </a>
             <a href="${pageContext.request.contextPath}/search" class="btn btn-paw-secondary btn-sm">
                 <i class="bi bi-search me-1"></i> Browse Pets
             </a>

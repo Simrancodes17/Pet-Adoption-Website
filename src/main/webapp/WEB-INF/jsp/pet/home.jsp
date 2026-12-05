@@ -30,6 +30,9 @@
                     Connect directly with local rescue shelters to adopt dogs, cats, rabbits, birds, hamsters, and turtles. Review temperament, space requirements, and daily care needs before applying.
                 </p>
                 <div class="d-flex flex-wrap gap-2 mb-3">
+                    <a href="${pageContext.request.contextPath}/recommendations" class="btn btn-paw-secondary">
+                        <i class="bi bi-stars me-1"></i> Find Your Perfect Companion
+                    </a>
                     <a href="${pageContext.request.contextPath}/search" class="btn btn-paw-primary">
                         <i class="bi bi-search me-1"></i> Browse Available Pets
                     </a>

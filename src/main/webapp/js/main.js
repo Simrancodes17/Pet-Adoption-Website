@@ -70,6 +70,9 @@ document.addEventListener('DOMContentLoaded', function () {
     initHero3DParallax();
     init3DTilt();
     initScrollReveal();
+
+    // 6. Initialize AI Pet Recommendation Questionnaire & Wishlist Helpers
+    initRecommendationQuestionnaire();
 });
 
 /**
@@ -407,4 +410,252 @@ function initScrollReveal() {
     revealElements.forEach(function (el) {
         observer.observe(el);
     });
+}
+
+/**
+ * 10. AI-Based Pet Recommendation Questionnaire Progress & Loading Animation
+ */
+function initRecommendationQuestionnaire() {
+    const form = document.getElementById('recommendationForm');
+    if (!form) return;
+
+    const questionNames = [
+        'petType',
+        'livingArrangement',
+        'availableTime',
+        'petSize',
+        'experience',
+        'activityLevel',
+        'petAge'
+    ];
+
+    const progressBar = document.getElementById('recProgressBar');
+    const progressText = document.getElementById('recProgressText');
+    const progressSubtitle = document.getElementById('recProgressSubtitle');
+    const stepPills = document.querySelectorAll('#recStepPills .rec-step-pill');
+    const overlay = document.getElementById('recLoadingOverlay');
+    const loadingBar = document.getElementById('recLoadingBar');
+    const loadingStatus = document.getElementById('recLoadingStatus');
+
+    function updateProgress() {
+        let completed = 0;
+        questionNames.forEach(function (name, index) {
+            const checked = form.querySelector('input[name="' + name + '"]:checked');
+            const pill = stepPills[index];
+            if (checked) {
+                completed++;
+                if (pill) pill.classList.add('is-complete');
+            } else {
+                if (pill) pill.classList.remove('is-complete');
+            }
+        });
+
+        const pct = Math.round((completed / questionNames.length) * 100);
+        if (progressBar) {
+            progressBar.style.width = pct + '%';
+            progressBar.setAttribute('aria-valuenow', String(pct));
+        }
+        if (progressText) {
+            progressText.textContent = completed + ' / ' + questionNames.length + (completed === questionNames.length ? ' Ready' : ' Answered');
+        }
+        if (progressSubtitle) {
+            progressSubtitle.textContent = completed === questionNames.length
+                ? 'All 7 lifestyle preferences selected — click "Find My Perfect Companion"!'
+                : 'Select your preferences across all 7 lifestyle factors (' + pct + '% complete)';
+        }
+    }
+
+    const radios = form.querySelectorAll('input[type="radio"]');
+    radios.forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            updateProgress();
+            const card = this.closest('.rec-question-card');
+            if (card) {
+                const step = parseInt(card.getAttribute('data-step') || '0', 10);
+                stepPills.forEach(function (p) { p.classList.remove('is-active'); });
+                const activePill = document.querySelector('#recStepPills .rec-step-pill[data-step="' + step + '"]');
+                if (activePill) activePill.classList.add('is-active');
+            }
+        });
+    });
+
+    form.addEventListener('reset', function () {
+        setTimeout(updateProgress, 20);
+    });
+
+    let submitting = false;
+    form.addEventListener('submit', function (e) {
+        if (submitting) return;
+        if (!form.checkValidity()) return;
+
+        e.preventDefault();
+        submitting = true;
+
+        if (overlay) {
+            overlay.classList.add('is-visible');
+            overlay.setAttribute('aria-hidden', 'false');
+        }
+
+        const messages = [
+            'Analyzing your 7 lifestyle preferences...',
+            'Scanning available shelter pets in the database...',
+            'Scoring breed compatibility & ranking top 5 matches...'
+        ];
+
+        let step = 0;
+        if (loadingBar) loadingBar.style.width = '35%';
+        const interval = setInterval(function () {
+            step++;
+            if (step < messages.length) {
+                if (loadingStatus) loadingStatus.textContent = messages[step];
+                if (loadingBar) loadingBar.style.width = (35 + step * 30) + '%';
+            }
+        }, 280);
+
+        setTimeout(function () {
+            clearInterval(interval);
+            if (loadingBar) loadingBar.style.width = '100%';
+            form.submit();
+        }, 850);
+    });
+
+    updateProgress();
+}
+
+/**
+ * 11. AJAX Wishlist Toggle & Modal Refresh for Recommendation Results
+ */
+function toggleRecommendationWishlist(buttonEl) {
+    if (!buttonEl) return;
+    const petId = buttonEl.getAttribute('data-pet-id');
+    const resultsSection = document.getElementById('recResultsSection');
+    const modalBody = document.getElementById('wishlistModalBody');
+    const contextPath = (resultsSection && resultsSection.getAttribute('data-context-path'))
+        || (modalBody && modalBody.getAttribute('data-context-path'))
+        || '';
+
+    if (!petId) return;
+    buttonEl.disabled = true;
+
+    fetch(contextPath + '/recommendations?action=wishlist&petId=' + encodeURIComponent(petId), {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+        .then(function (resp) { return resp.json(); })
+        .then(function (data) {
+            if (!data || !data.success) {
+                showRecommendationToast((data && data.message) || 'Could not update wishlist.');
+                return;
+            }
+
+            const icon = buttonEl.querySelector('i');
+            const label = buttonEl.querySelector('.wishlist-btn-label');
+            if (data.inWishlist) {
+                buttonEl.classList.add('is-wishlisted');
+                if (icon) icon.className = 'bi bi-heart-fill text-danger me-1';
+                if (label) label.textContent = 'In Wishlist';
+            } else {
+                buttonEl.classList.remove('is-wishlisted');
+                if (icon) icon.className = 'bi bi-heart me-1';
+                if (label) label.textContent = 'Add to Wishlist';
+            }
+
+            const countEl = document.getElementById('globalWishlistCount');
+            if (countEl && typeof data.count === 'number') {
+                countEl.textContent = String(data.count);
+            }
+
+            showRecommendationToast(data.message);
+            refreshWishlistModal(contextPath);
+        })
+        .catch(function () {
+            showRecommendationToast('Unable to update wishlist right now.');
+        })
+        .finally(function () {
+            buttonEl.disabled = false;
+        });
+}
+
+function refreshWishlistModal(contextPath) {
+    const modalBody = document.getElementById('wishlistModalBody');
+    if (!modalBody) return;
+
+    fetch(contextPath + '/recommendations?action=wishlistList', {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+        .then(function (resp) { return resp.json(); })
+        .then(function (data) {
+            if (!data || !data.success) return;
+            if (!data.pets || data.pets.length === 0) {
+                modalBody.innerHTML =
+                    '<div class="text-center py-4 text-muted">' +
+                    '<i class="bi bi-heart fs-1 text-danger opacity-50"></i>' +
+                    '<p class="mt-2 mb-0 small">Your wishlist is empty. Click "Add to Wishlist" on any recommended pet to save them here.</p>' +
+                    '</div>';
+                return;
+            }
+
+            const list = document.createElement('div');
+            list.className = 'list-group list-group-flush';
+
+            data.pets.forEach(function (pet) {
+                const item = document.createElement('div');
+                item.className = 'list-group-item d-flex flex-wrap align-items-center justify-content-between gap-3 px-0 py-3';
+
+                const left = document.createElement('div');
+                left.className = 'd-flex align-items-center gap-3';
+
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-success-subtle text-success border border-success-subtle rounded-pill';
+                badge.textContent = pet.type;
+
+                const info = document.createElement('div');
+                const title = document.createElement('div');
+                title.className = 'fw-bold text-dark';
+                title.textContent = pet.name;
+
+                const meta = document.createElement('div');
+                meta.className = 'small text-muted';
+                meta.textContent = pet.breed + ' • ' + pet.age + (pet.age === 1 ? ' yr' : ' yrs');
+
+                info.appendChild(title);
+                info.appendChild(meta);
+                left.appendChild(badge);
+                left.appendChild(info);
+
+                const right = document.createElement('div');
+                right.className = 'd-flex gap-2';
+
+                const detailsLink = document.createElement('a');
+                detailsLink.href = contextPath + '/pets/details?id=' + encodeURIComponent(pet.id);
+                detailsLink.className = 'btn btn-sm btn-outline-secondary';
+                detailsLink.textContent = 'View Details';
+
+                const adoptLink = document.createElement('a');
+                adoptLink.href = contextPath + '/applications/apply?petId=' + encodeURIComponent(pet.id);
+                adoptLink.className = 'btn btn-sm btn-paw-secondary';
+                adoptLink.textContent = 'Adopt Now';
+
+                right.appendChild(detailsLink);
+                right.appendChild(adoptLink);
+
+                item.appendChild(left);
+                item.appendChild(right);
+                list.appendChild(item);
+            });
+
+            modalBody.innerHTML = '';
+            modalBody.appendChild(list);
+        })
+        .catch(function () {});
+}
+
+function showRecommendationToast(message) {
+    const toastEl = document.getElementById('recWishlistToast');
+    const toastMsg = document.getElementById('recWishlistToastMsg');
+    if (toastEl && toastMsg && typeof bootstrap !== 'undefined') {
+        toastMsg.textContent = message;
+        const toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2500 });
+        toast.show();
+    }
 }

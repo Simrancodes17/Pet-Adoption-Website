@@ -297,4 +297,25 @@ public final class BreedDirectory {
         }
         return filtered;
     }
+
+    /**
+     * Looks up an educational breed profile by species and breed name.
+     */
+    public static Optional<BreedProfile> findProfile(String species, String breed) {
+        if (breed == null || breed.isBlank()) {
+            return Optional.empty();
+        }
+        String cleanBreed = breed.trim().toLowerCase();
+        for (BreedProfile b : ALL_BREEDS) {
+            if (species != null && !species.isBlank() && !b.getSpecies().equalsIgnoreCase(species.trim())) {
+                continue;
+            }
+            if (b.getName().equalsIgnoreCase(cleanBreed) ||
+                cleanBreed.contains(b.getName().toLowerCase()) ||
+                b.getName().toLowerCase().contains(cleanBreed)) {
+                return Optional.of(b);
+            }
+        }
+        return Optional.empty();
+    }
 }

@@ -3,6 +3,7 @@
 -- Target DBMS: MySQL 8.0+ / MariaDB / H2 Database compatible
 -- ============================================================================
 
+DROP TABLE IF EXISTS user_preferences;
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS applications;
 DROP TABLE IF EXISTS pets;
@@ -88,4 +89,18 @@ CREATE INDEX idx_msg_app ON messages(application_id);
 CREATE TABLE settings (
     setting_key VARCHAR(100) PRIMARY KEY,
     setting_value VARCHAR(500) NOT NULL
+);
+
+-- 6. USER PREFERENCES TABLE
+CREATE TABLE user_preferences (
+    user_id INT PRIMARY KEY,
+    pet_type VARCHAR(50) NOT NULL,
+    living_arrangement VARCHAR(50) NOT NULL,
+    available_time VARCHAR(50) NOT NULL,
+    pet_size VARCHAR(50) NOT NULL,
+    experience VARCHAR(20) NOT NULL,
+    activity_level VARCHAR(50) NOT NULL,
+    pet_age VARCHAR(50) NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_pref_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

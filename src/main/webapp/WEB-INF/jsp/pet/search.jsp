@@ -12,7 +12,10 @@
             <h2 class="fw-bold mb-1">Adoptable Animal Companions</h2>
             <p class="text-muted small mb-0">Browse through rescued animals waiting for their forever homes</p>
         </div>
-        <div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="${pageContext.request.contextPath}/recommendations" class="btn btn-paw-outline btn-sm rounded-pill px-3 py-2">
+                <i class="bi bi-stars me-1"></i> AI Companion Matcher
+            </a>
             <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">
                 <i class="bi bi-grid-fill text-primary me-1"></i> <strong>${totalResults}</strong> Pets Available
             </span>
